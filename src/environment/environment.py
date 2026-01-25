@@ -1,5 +1,6 @@
 from src.environment.environment_base import EnvironmentBase
-from config import Config
+from src.environment.observation import Observation
+from src.config.config import Config
 
 import gymnasium as gym
 import logging
@@ -14,6 +15,7 @@ class OpenAiEnvironment(EnvironmentBase):
 
         self.env = None
         self._on_create()
+        logger.info(f"Initialized OpenAI Gym Environment: {self.config.Environment.name}")
 
     def _on_create(self) -> None:
         self.env = gym.make(
@@ -30,8 +32,10 @@ class OpenAiEnvironment(EnvironmentBase):
         observation, info = self.env.reset()
         return observation, info
     
-    def step(self, action) -> tuple:
-        pass
+    def step(self, action) -> Observation:
+        """Take a step in the environment using the given action."""
+        observation, reward, terminated, truncated, info = self.env.step(action)
+        return Observation(observation, reward, terminated, truncated, info)
 
     def close(self) -> None:
         """Clean up resources used by the environment."""

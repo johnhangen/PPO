@@ -1,5 +1,7 @@
 Environment:
   name: "CartPole-v1"
+  render_mode: "human"
+  seed: 42
 
 Logging:
   level: "INFO"

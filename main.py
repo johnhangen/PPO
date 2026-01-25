@@ -1,3 +1,5 @@
+from src.environment.environment import OpenAiEnvironment
+from src.environment.observation import Observation
 from src.config.config import Config
 
 import pathlib
@@ -20,6 +22,11 @@ def main():
 
     logger = logging.getLogger(__name__)
     logger.info(f"Starting run: {config.Environment.name}")
+
+    env = OpenAiEnvironment(config)
+
+    while True:
+        observation, info = env.reset()
 
 
 if __name__ == "__main__":
