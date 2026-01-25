@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 import yaml
-import logging
 
 @dataclass
 class EnvironmentConfig:
@@ -14,10 +13,16 @@ class EnvironmentConfig:
 
 @dataclass
 class LoggingConfig:
-    level: logging.Level
+    level: str
     log_to_file: bool
+    filemode: str
     log_file_path: str
     format: str
+
+    def __post_init__(self):
+        valid_levels = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+        if self.level not in valid_levels:
+            raise ValueError(f"Invalid logging level: {self.level}")
 
 @dataclass
 class Config:

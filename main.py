@@ -14,6 +14,7 @@ def main():
     logging.basicConfig(
         level=config.Logging.level,
         format=config.Logging.format,
+        filemode=config.Logging.filemode,
         filename=config.Logging.log_file_path if config.Logging.log_to_file else None
     )
 

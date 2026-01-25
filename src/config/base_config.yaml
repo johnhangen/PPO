@@ -2,7 +2,8 @@ Environment:
   name: "CartPole-v1"
 
 Logging:
-  level: logging.INFO
+  level: "INFO"
   log_to_file: true
   log_file_path: "logs/environment.log"
+  filemode: "w"
   format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
