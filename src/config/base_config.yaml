@@ -1,11 +1,31 @@
 Environment:
   name: "CartPole-v1"
-  render_mode: "human"
   seed: 42
 
 Logging:
-  level: "INFO"
+  level: "DEBUG"
   log_to_file: true
   log_file_path: "logs/environment.log"
   filemode: "w"
   format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+wandb:
+  project_name: "PPO_CartPole_Project"
+  mode: "online"
+
+Model:
+  dropout: False
+  hidden_dimensions: 64
+  save_model_path: "models/ppo_cartpole_model"
+
+PPO:
+  learning_rate: 0.0003
+  gamma: 0.99
+  PPO_steps: 8
+  batch_size: 128
+  shuffle: false
+  epsilon: 0.2
+  entropy_coefficient: 0.01
+
+Training:
+  max_episodes: 500

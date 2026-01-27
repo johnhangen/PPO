@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 class OpenAiEnvironment(EnvironmentBase):
 
-    def __init__(self, config: Config):
+    def __init__(self, config: Config) -> None:
         self.config = config
 
         self.env = None
@@ -27,10 +27,11 @@ class OpenAiEnvironment(EnvironmentBase):
             seed=self.config.Environment.seed
             )
         
-    def reset(self) -> tuple:
+    def reset(self) -> Observation:
         """Reset the environment to an initial state."""
+        logger.info("Resetting environment.")
         observation, info = self.env.reset()
-        return observation, info
+        return Observation(observation, 0.0, False, False, info)
     
     def step(self, action) -> Observation:
         """Take a step in the environment using the given action."""
@@ -39,4 +40,17 @@ class OpenAiEnvironment(EnvironmentBase):
 
     def close(self) -> None:
         """Clean up resources used by the environment."""
+        logger.info("Closing environment.")
         self.env.close()
+
+    @property
+    def action_space(self) -> int:
+        """Return the action space of the environment."""
+        logger.info(f"Action Space: {self.env.action_space}")
+        return self.env.action_space.n if hasattr(self.env.action_space, "n") else self.env.action_space.shape[0]
+    
+    @property
+    def observation_space(self) -> int:
+        """Return the observation space of the environment."""
+        logger.info(f"Observation Space: {self.env.observation_space}")
+        return self.env.observation_space.shape[0]
