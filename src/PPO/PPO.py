@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from src.PPO.actor_critic import ActorCritic
 from src.PPO.network import Network
 from src.config.config import Config
@@ -6,7 +7,6 @@ from src.environment.environment import OpenAiEnvironment
 from src.environment.observation import Observation
 
 import torch
-import wandb
 import logging
 import torch.nn.functional as f
 from torch import distributions
@@ -68,16 +68,14 @@ class PPO:
 
         # normalize the return
         self.returns = (returns - returns.mean()) / returns.std()
-        
     
     def calculate_advantages(self) -> torch.Tensor:
         """ Calculate advantages """
         advantages = self.returns - self.values
-        # Normalize the advantage
-        self.advantages = (advantages - advantages.mean()) / advantages.std()
-    
-    def calculate_surrogate_loss(self, actions_log_probability_old, actions_log_probability_new) -> torch.Tensor:
-        advantages = self.advantages.detach()
+        return advantages
+
+    def calculate_surrogate_loss(self, actions_log_probability_old: torch.Tensor, actions_log_probability_new: torch.Tensor, advantages: torch.Tensor) -> torch.Tensor:
+        advantages = advantages.detach()
         policy_ratio = (actions_log_probability_new - actions_log_probability_old).exp()
         surrogate_loss_1 = policy_ratio * advantages
         surrogate_loss_2 = torch.clamp(
@@ -86,11 +84,11 @@ class PPO:
         surrogate_loss = torch.min(surrogate_loss_1, surrogate_loss_2)
         return surrogate_loss
 
-    def calculate_losses(self, surrogate_loss: torch.Tensor, entropy: torch.Tensor, value_pred: torch.Tensor) -> tuple:
+    def calculate_losses(self, surrogate_loss: torch.Tensor, entropy: torch.Tensor, value_pred: torch.Tensor, returns: torch.Tensor) -> tuple:
         """ Calculate policy and value losses """
         entropy_bonus: torch.Tensor = self.config.PPO.entropy_coefficient * entropy
-        policy_loss: torch.Tensor = -(surrogate_loss + entropy_bonus).sum()
-        value_loss: torch.Tensor = f.smooth_l1_loss(self.returns, value_pred).sum()
+        policy_loss: torch.Tensor = -(surrogate_loss.mean() + entropy_bonus.mean())
+        value_loss: torch.Tensor = f.smooth_l1_loss(returns, value_pred).mean()
         return policy_loss, value_loss
 
     def forward_pass(self) -> None:
@@ -102,6 +100,12 @@ class PPO:
 
         done: bool = False
         episode_reward: float = 0.0
+        self.state: list = []
+        self.actions: list = []
+        self.actions_log_probability: list = []
+        self.values: list = []
+        self.rewards: list = []
+        self.returns: list = []
 
         logger.info("Starting new episode in PPO forward pass.")
         while not done:
@@ -137,7 +141,7 @@ class PPO:
         self.actions_log_probability = torch.cat(self.actions_log_probability)
         self.values = torch.tensor(self.values)
         self.calculate_returns()
-        self.calculate_advantages()
+        self.advantages =self.calculate_advantages()
         self.run.log({"episode_reward": episode_reward})
         logger.info("Episode finished. Calculating returns and advantages.")
         logger.info(f"Total episode reward: {episode_reward}")
@@ -181,14 +185,18 @@ class PPO:
                 actions_log_probability_new = probability_distribution_new.log_prob(actions)
                 surrogate_loss = self.calculate_surrogate_loss(
                         actions_log_probability_old,
-                        actions_log_probability_new)
+                        actions_log_probability_new,
+                        advantages
+                )
+                
                 policy_loss, value_loss = self.calculate_losses(
                         surrogate_loss,
                         entropy,
-                        value_pred)
+                        value_pred,
+                        returns)
                 self.optimizer.zero_grad()
-                policy_loss.backward()
-                value_loss.backward()
+                loss = policy_loss + self.config.PPO.value_loss_coefficient * value_loss
+                loss.backward()
                 self.optimizer.step()
                 total_policy_loss += policy_loss.item()
                 total_value_loss += value_loss.item()
@@ -219,3 +227,7 @@ class PPO:
     def save_model(self) -> None:
         """ Save the PPO agent model to the specified path """
         self.agent.save_model(self.config.Model.save_model_path)
+
+    def load_model(self) -> None:
+        """ Load the PPO agent model from the specified path """
+        self.agent.load_model(self.config.Model.save_model_path)

@@ -1,4 +1,4 @@
-import os
+#!/usr/bin/env python3
 import torch
 import logging
 import torch.nn as nn
@@ -22,3 +22,9 @@ class ActorCritic(nn.Module):
         torch.save(self.actor.state_dict(), f"{path}_actor.pth")
         torch.save(self.critic.state_dict(), f"{path}_critic.pth")
         logging.info(f"Model saved at {path}_actor.pth and {path}_critic.pth")
+
+    def load_model(self, path: str) -> None:
+        """ Load the model parameters from the specified path """
+        self.actor.load_state_dict(torch.load(f"{path}_actor.pth"))
+        self.critic.load_state_dict(torch.load(f"{path}_critic.pth"))
+        logging.info(f"Model loaded from {path}_actor.pth and {path}_critic.pth")

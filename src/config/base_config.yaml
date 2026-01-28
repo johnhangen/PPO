@@ -1,5 +1,5 @@
 Environment:
-  name: "CartPole-v1"
+  name: "MountainCar-v0"
   seed: 42
 
 Logging:
@@ -10,13 +10,13 @@ Logging:
   format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 
 wandb:
-  project_name: "PPO_CartPole_Project"
+  project_name: "PPO_MountainCar_Project"
   mode: "online"
 
 Model:
   dropout: False
   hidden_dimensions: 64
-  save_model_path: "models/ppo_cartpole_model"
+  save_model_path: "models/ppo_mountaincar_model"
 
 PPO:
   learning_rate: 0.0003
@@ -26,6 +26,7 @@ PPO:
   shuffle: false
   epsilon: 0.2
   entropy_coefficient: 0.01
+  value_loss_coefficient: 0.5
 
 Training:
-  max_episodes: 500
+  max_episodes: 1_000

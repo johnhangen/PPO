@@ -1,16 +1,15 @@
-from asyncio.log import logger
+#!/usr/bin/env python3
 from src.environment.environment import OpenAiEnvironment
 from src.environment.observation import Observation
 from src.config.config import Config
 from src.PPO.PPO import PPO
 
 import os
+import wandb
 import pathlib
 import logging
 import numpy as np
-import torch
-import wandb
-
+from tqdm import tqdm
 
 def main():
     # Load configuration
@@ -53,7 +52,7 @@ def main():
 
         logger.info("Starting training loop.")
         # Training loop
-        for episode in range(1, config.Training.max_episodes + 1):
+        for episode in tqdm(range(1, config.Training.max_episodes + 1)):
             logger.info(f"Starting episode {episode}")
 
             train_reward = PPO_agent.forward_pass()
@@ -74,6 +73,7 @@ def main():
 
             logger.info(f"Episode {episode} completed")
 
+        PPO_agent.save_model()
     env.close()
     logger.info("Training complete. Environment closed.")
 

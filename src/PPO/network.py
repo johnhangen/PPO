@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from src.config.config import Config
 from src.environment.observation import Observation
 
@@ -34,3 +35,8 @@ class Network(nn.Module):
         """ Save the model to the specified path """
         torch.save(self.state_dict(), path)
         logger.info(f"Model saved to {path}")
+
+    def load_model(self, path: str) -> None:
+        """ Load the model from the specified path """
+        self.load_state_dict(torch.load(path))
+        logger.info(f"Model loaded from {path}")

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 from dataclasses import dataclass
 import yaml
 
@@ -44,6 +45,7 @@ class PPOConfig:
     shuffle: bool
     epsilon: float
     entropy_coefficient: float
+    value_loss_coefficient: float
 
 @dataclass
 class trainingConfig:
