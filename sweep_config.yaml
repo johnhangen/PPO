@@ -1,0 +1,51 @@
+command:
+  - ${env}
+  - "C:\\Users\\jthan\\OneDrive\\Desktop\\2026\\PPO\\.venv\\Scripts\\python.exe"
+  - main.py
+method: bayes
+metric:
+  name: Mean Train Reward
+  goal: maximize
+
+# Early termination - kill runs that are clearly underperforming
+early_terminate:
+  type: hyperband
+  min_iter: 50
+  eta: 3
+
+parameters:
+  # Learning rate (log scale)
+  learning_rate:
+    distribution: log_uniform_values
+    min: 0.00005
+    max: 0.001
+
+  # Entropy coefficient - encourages exploration
+  entropy_coefficient:
+    distribution: uniform
+    min: 0.005
+    max: 0.05
+
+  # GAE lambda
+  gae_lambda:
+    values: [0.9, 0.95, 0.98]
+
+  # PPO epochs per update
+  PPO_steps:
+    values: [4, 8, 12]
+
+  # Clipping epsilon
+  epsilon:
+    values: [0.1, 0.2, 0.3]
+
+  # Hidden layer size
+  hidden_dimensions:
+    values: [64, 128, 256]
+
+  # Batch size
+  batch_size:
+    values: [64, 128, 256]
+
+  # Steps collected before each update
+  steps_per_update:
+    values: [2048, 4096]

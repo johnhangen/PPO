@@ -4,6 +4,7 @@ from src.environment.observation import Observation
 
 import torch
 import logging
+import numpy as np
 import torch.nn as nn
 import torch.nn.functional as f
 
@@ -18,8 +19,19 @@ class Network(nn.Module):
         self.layer1 = nn.Linear(in_features, hidden_dimensions)
         self.layer2 = nn.Linear(hidden_dimensions, hidden_dimensions)
         self.layer3 = nn.Linear(hidden_dimensions, out_features)
-        self.dropout = nn.Dropout(dropout)
+        self.dropout = nn.Dropout(p=dropout if isinstance(dropout, float) else 0.0)
 
+        # Initialize weights using orthogonal initialization (standard for RL)
+        self._init_weights()
+
+    def _init_weights(self):
+        """Initialize network weights using orthogonal initialization."""
+        for layer in [self.layer1, self.layer2]:
+            nn.init.orthogonal_(layer.weight, gain=np.sqrt(2))
+            nn.init.constant_(layer.bias, 0.0)
+        # Smaller initialization for output layer
+        nn.init.orthogonal_(self.layer3.weight, gain=0.01)
+        nn.init.constant_(self.layer3.bias, 0.0)
 
     def forward(self, x):
         x = self.layer1(x)

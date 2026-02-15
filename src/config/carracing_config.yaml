@@ -1,0 +1,47 @@
+Environment:
+  name: "CarRacing-v3"
+  seed: 42
+  num_envs: 8  # GPU handles parallelism well
+  frame_stack: 4
+  action_repeat: 4  # Good balance of speed vs control granularity
+  grayscale: true
+
+Logging:
+  level: "INFO"
+  log_to_file: true
+  log_file_path: "logs/carracing.log"
+  filemode: "w"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+wandb:
+  mode: "online"
+
+Model:
+  network_type: "cnn"
+  action_type: "continuous"
+  dropout: 0.0
+  hidden_dimensions: 256  # Good for 4GB VRAM
+  device: "auto"  # Will use CUDA
+
+PPO:
+  learning_rate: 0.0001  # Reduced for stability
+  gamma: 0.99
+  gae_lambda: 0.95
+  PPO_steps: 10  # More epochs - GPU is fast
+  batch_size: 256  # Larger batches - GPU loves this
+  shuffle: true
+  epsilon: 0.2
+  entropy_coefficient: 0.01
+  value_loss_coefficient: 0.5
+  max_grad_norm: 0.5
+  normalize_observations: false
+  normalize_advantages: true
+  steps_per_update: 2048  # More steps per update
+  anneal_lr: true
+  clip_rewards: true
+  reward_clip_range: 1.0
+
+Training:
+  max_episodes: 500  # ~1M steps total with action_repeat=4
+  save_best_model: true
+  eval_frequency: 10  # Evals are fast on GPU
